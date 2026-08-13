@@ -1,0 +1,51 @@
+# --- Data. Never committed. -------------------------------------------------
+# MIMIC-IV and MIMIC-IV-ED are credentialed PhysioNet data; redistributing them
+# violates the data use agreement, including the demo release. Open-i images
+# are ~13 GB. Everything derived from them is reproducible from the CLI.
+data/
+
+# The one exception: tiny synthetic MIMIC-shaped fixtures, which contain no
+# patient data at all and must be committed so the tests run on a fresh clone.
+!tests/fixtures/
+!tests/fixtures/**
+
+# --- Environments -----------------------------------------------------------
+.venv/
+venv/
+env/
+.python-version
+
+# --- Python -----------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# --- Notebooks --------------------------------------------------------------
+# Outputs can embed patient data lifted from a dataframe preview. Strip before
+# committing; nothing important lives in a notebook anyway.
+.ipynb_checkpoints/
+
+# --- Models and artefacts ---------------------------------------------------
+*.npy
+*.parquet
+*.pkl
+*.joblib
+models/
+outputs/
+mlruns/
+wandb/
+
+# --- OS / editor ------------------------------------------------------------
+.DS_Store
+.idea/
+.vscode/
+*.swp

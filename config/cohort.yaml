@@ -1,0 +1,84 @@
+# Cohort contract — roadmap §3.
+#
+# THIS FILE IS THE SCOPE CONTRACT. Changing any value under `inclusion:` or
+# `outcome:` requires a commit message explaining why, and must happen BEFORE
+# looking at model results. See roadmap §7 and the M2 decision rule.
+#
+# Frozen: 2026-08-13
+
+version: 1
+frozen_on: 2026-08-13
+
+landmark:
+  # Index time for every feature cutoff. Hospital admission time, which for this
+  # cohort is the moment of ED disposition-to-admit.
+  field: admittime
+  description: >
+    Hospital admission time for an admission originating in the ED. Every
+    feature must derive from data timestamped at or before this moment.
+
+inclusion:
+  min_age: 18
+  # Admission must be linkable to a MIMIC-IV-ED stay_id.
+  require_ed_origin: true
+  # Patients admitted straight to an ICU cannot "transfer to ICU" later.
+  exclude_direct_icu_admission: true
+  # Direct-ICU is defined as an icustays.intime within this many hours of
+  # admittime (a transfer recorded a few minutes after admission is the same
+  # clinical event as a direct ICU admission).
+  direct_icu_window_hours: 4
+  min_labs_in_ed: 1
+  # >= 1 chest radiograph in [ED arrival, admittime].
+  #
+  # The demo release ships no MIMIC-CXR linkage, so this criterion is switched
+  # off for `source: demo` and switched on for `source: full`. The code path is
+  # identical; only this flag moves. See roadmap R1.
+  require_cxr: false
+  cxr_window:
+    start: ed_intime
+    end: admittime
+  # One admission per patient, first qualifying. Prevents within-patient
+  # leakage across splits.
+  one_admission_per_patient: true
+
+outcome:
+  name: deterioration_48h
+  horizon_hours: 48
+  # Positive if EITHER event occurs within horizon_hours of the landmark.
+  events:
+    - icu_transfer      # icustays.intime in (landmark, landmark + horizon]
+    - in_hospital_death # admissions.deathtime in (landmark, landmark + horizon]
+  # Discharged alive before the horizon closes counts as a negative. Standard
+  # convention; stated rather than hidden (see README "Censoring").
+  censoring: discharge_alive_is_negative
+
+split:
+  strategy: patient   # patient-level; switch to `temporal` when the full cohort
+                      # supports anchor_year_group-based splitting (roadmap §7)
+  fractions: [0.6, 0.2, 0.2]
+  seed: 20260813
+  stratify_on: label
+
+# --- M2 GO/NO-GO record -------------------------------------------------
+# Decision rule (roadmap §4/M2). Fill in when the full data run happens, with
+# the date. Do not modify the rule itself.
+#   k >= 1000            -> proceed as designed
+#   300 <= k < 1000      -> proceed; report paired-bootstrap CIs, interpret
+#                           small differences as null
+#   k < 300              -> loosen CXR window to +/-24h of admittime OR broaden
+#                           outcome (add vasopressor / mechanical ventilation).
+#                           Once, before seeing any model results.
+m2_result:
+  # The demo run sizes the CODE PATH, not the study. 100 deliberately
+  # ICU-enriched patients cannot power an ablation, and the 17.6% event rate
+  # is an artefact of that enrichment — the roadmap expects 3–8% on the full
+  # release. No decision is made from these numbers.
+  demo:
+    run_on: 2026-08-13
+    n_admissions: 34
+    n_events: 6
+  full:
+    run_on: null
+    n_admissions: null
+    n_events: null
+    decision: null

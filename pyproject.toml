@@ -1,0 +1,58 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "clinical-multimodal-deterioration"
+version = "0.1.0"
+description = "Multimodal (structured + radiology report + chest radiograph) prediction of clinical deterioration within 48h of ED-originated hospital admission"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+
+dependencies = [
+    "pandas>=2.1",
+    "pyarrow>=14",
+    "numpy>=1.26",
+    "scikit-learn>=1.4",
+    "lightgbm>=4.3",
+    "pyyaml>=6.0",
+    "typer>=0.12",
+    "rich>=13.7",
+]
+
+[project.optional-dependencies]
+# Heavy deep-learning stack. Not needed until M5 (real encoders); the whole
+# pipeline runs end-to-end on RandomEncoder without it.
+encoders = [
+    "torch>=2.2",
+    "transformers>=4.40",
+    "pillow>=10.2",
+    "torchxrayvision>=1.2",
+]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "ruff>=0.4",
+]
+
+[project.scripts]
+cmd = "cmdet.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+# Typer's whole API is `typer.Option(...)` in an argument default.
+"src/cmdet/cli.py" = ["B008"]
