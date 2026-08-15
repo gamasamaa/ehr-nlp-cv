@@ -8,8 +8,10 @@ change semantics.
 
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -103,9 +105,17 @@ def test_determinism_across_processes():
         "print(RandomEncoder(dim=8, seed=7).encode(['left lower lobe consolidation'])"
         ".round(6).tolist())"
     )
+    # A child interpreter does not inherit pytest's `pythonpath`, so hand it
+    # `src/` explicitly. Without this the test depends on the editable install
+    # resolving, which is the one thing the rest of the suite no longer needs.
+    env = {**os.environ, "PYTHONPATH": str(Path(__file__).resolve().parents[1] / "src")}
     runs = [
         subprocess.run(
-            [sys.executable, "-c", script], capture_output=True, text=True, check=True
+            [sys.executable, "-c", script],
+            capture_output=True,
+            text=True,
+            check=True,
+            env=env,
         ).stdout
         for _ in range(2)
     ]
