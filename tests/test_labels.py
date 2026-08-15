@@ -79,6 +79,26 @@ def test_death_inside_window_without_icu_is_positive(cohort):
     assert row["hours_to_event"] == pytest.approx(20.0)
 
 
+def test_death_at_exactly_48h_is_positive(cohort):
+    """Same closed horizon as ICU transfer. Tested separately so a refactor
+    that special-cases one event type cannot pass on the other's coverage."""
+    out = derive_labels(cohort, icustays(), admissions(**{"101": 48}))
+    row = out.set_index("hadm_id").loc[101]
+    assert row["label"] == 1
+    assert row["event_type"] == "death"
+    assert row["hours_to_event"] == pytest.approx(48.0)
+
+
+def test_death_one_minute_past_the_horizon_is_negative(cohort):
+    just_late = LANDMARK + hours(48) + pd.Timedelta(minutes=1)
+    late = pd.DataFrame({"hadm_id": [101], "deathtime": [just_late]})
+    out = derive_labels(cohort, icustays(), late)
+    row = out.set_index("hadm_id").loc[101]
+    assert row["label"] == 0
+    assert row["event_type"] == "none"
+    assert pd.isna(row["event_time"])
+
+
 def test_death_before_icu_transfer_reports_death(cohort):
     """Both events in-window: the earlier one is what happened."""
     out = derive_labels(cohort, icustays(**{"101": 30}), admissions(**{"101": 10}))
@@ -103,11 +123,30 @@ def test_death_outside_window_after_icu_inside_window_is_positive(cohort):
     assert row["event_type"] == "icu_transfer"
 
 
-def test_discharge_alive_before_horizon_is_negative(cohort):
-    """Roadmap §3 censoring convention: 40h discharge, no event, label 0."""
+def test_discharge_alive_before_horizon_is_a_definite_negative(cohort):
+    """Roadmap §3 censoring convention: truncated observation is a 0, not a gap.
+
+    The contrast is what makes this test say anything. Both patients leave at
+    40h, ten hours before the horizon closes: 101 with nothing having happened,
+    102 having transferred to the ICU at 10h, before discharge. Discharge must
+    decide neither — it must not suppress 102's event, and it must not turn
+    101 into a dropped row or a missing label. An earlier version of this test
+    passed an event-free frame and asserted only `label.sum() == 0`, which any
+    implementation satisfies.
+    """
     discharged = cohort.assign(dischtime=LANDMARK + hours(40))
-    out = derive_labels(discharged, icustays(), admissions(**{"101": None}))
-    assert out["label"].sum() == 0
+    out = derive_labels(discharged, icustays(**{"102": 10}), admissions()).set_index("hadm_id")
+
+    assert out.loc[101, "label"] == 0
+    assert out.loc[101, "event_type"] == "none"
+    assert pd.isna(out.loc[101, "event_time"])
+
+    assert out.loc[102, "label"] == 1
+    assert out.loc[102, "event_type"] == "icu_transfer"
+    assert out.loc[102, "hours_to_event"] == pytest.approx(10.0)
+
+    assert len(out) == len(cohort)
+    assert out["label"].notna().all()
 
 
 def test_multiple_icu_stays_takes_the_first_after_the_landmark(cohort):
