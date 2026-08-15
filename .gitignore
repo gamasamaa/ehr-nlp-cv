@@ -44,6 +44,14 @@ outputs/
 mlruns/
 wandb/
 
+# --- Agent config -------------------------------------------------------------
+# CLAUDE.md IS committed: it is the shared convention document (leakage rules,
+# frozen-contract rule, scope discipline) and belongs under review like any
+# other. These are the personal, machine-specific counterparts — local paths,
+# credentialing state, scratch notes. Nothing here is ever a study artefact.
+CLAUDE.local.md
+.claude/settings.local.json
+
 # --- OS / editor ------------------------------------------------------------
 .DS_Store
 .idea/
