@@ -45,6 +45,12 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+# "." because test_labels.py and test_guards.py do `from tests.conftest import
+# ...`, which needs the repo root importable: `python -m pytest` adds it via the
+# cwd, a bare `pytest` does not.
+# "src" so the suite does not depend on the editable install resolving. It is a
+# src layout, so this is the same directory the install's .pth points at.
+pythonpath = [".", "src"]
 
 [tool.ruff]
 line-length = 100
