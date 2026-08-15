@@ -100,14 +100,20 @@ downstream learns which it is reading.
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
-pytest                                  # 90 tests, no data required
+pytest                                  # 129 tests, no data required
 
 phantom check data                          # is everything where config says?
 phantom cohort build --source demo          # cohort + attrition + M2 counts
 phantom cohort split                        # frozen patient-level 60/20/20
 phantom check leakage                       # assert no post-landmark events
+phantom features build --source demo        # arm A structured matrix
+phantom eval arm --arm a --model lightgbm   # fit on train, score on val
 phantom embed reports --encoder random_text # null-encoder embeddings
 ```
+
+`phantom eval arm` scores validation. Reaching the test split requires
+`--allow-test`, and `prepare_arm_matrices` raises without it — the held-out
+evaluation is spent once, on the full release, not during development.
 
 The heavy deep-learning stack is a separate extra and is not needed until M5:
 `pip install -e ".[encoders]"`.
@@ -197,7 +203,7 @@ Notebooks call into `src/`, never the reverse.
 | M0 | Credentialing filed | ☐ |
 | M1 | Repo + `Encoder` protocol + `RandomEncoder` | ☑ |
 | M2 | Cohort code + the count (demo) | ☑ demo · ☐ full **GO/NO-GO** |
-| M3 | Structured baseline — **arm A** | ☐ |
+| M3 | Structured baseline — **arm A** | ☑ code · ☐ result (needs full release) |
 | M4 | Text arm end-to-end on `RandomEncoder` | ☐ |
 | M5 | Real encoders, cached embeddings | ☐ |
 | M6 | The ablation | ☐ |
