@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from cmdet.cohort.splits import (
+from phantom.cohort.splits import (
     SPLIT_NAMES,
     assert_no_patient_overlap,
     assign_splits,

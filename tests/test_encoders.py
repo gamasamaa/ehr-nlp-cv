@@ -14,7 +14,7 @@ import sys
 import numpy as np
 import pytest
 
-from cmdet.encoders.base import Encoder, RandomEncoder, get_encoder
+from phantom.encoders.base import Encoder, RandomEncoder, get_encoder
 
 REPORTS = [
     "FINDINGS: The cardiac silhouette and mediastinum size are within normal limits.",
@@ -98,7 +98,7 @@ def test_determinism_across_processes():
     cached embedding on disk. This spawns a real subprocess to prove it.
     """
     script = (
-        "from cmdet.encoders.base import RandomEncoder;"
+        "from phantom.encoders.base import RandomEncoder;"
         "import numpy as np;"
         "print(RandomEncoder(dim=8, seed=7).encode(['left lower lobe consolidation'])"
         ".round(6).tolist())"

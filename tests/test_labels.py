@@ -11,7 +11,7 @@ import pandas as pd
 import pytest
 from tests.conftest import LANDMARK, hours
 
-from cmdet.cohort.labels import decision_rule, derive_labels, label_summary
+from phantom.cohort.labels import decision_rule, derive_labels, label_summary
 
 
 def icustays(**offsets: float) -> pd.DataFrame:

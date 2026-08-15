@@ -1,9 +1,9 @@
-"""`cmd` — the project's entry point.
+"""`phantom` — the project's entry point.
 
-    cmd cohort build --source demo
-    cmd cohort split
-    cmd embed reports --encoder random_text
-    cmd check leakage
+    phantom cohort build --source demo
+    phantom cohort split
+    phantom embed reports --encoder random_text
+    phantom check leakage
 
 Everything the pipeline does is reachable from here. Notebooks call into this
 package; nothing important lives in a notebook.
@@ -19,7 +19,7 @@ import typer
 from rich.console import Console
 from rich.table import Table
 
-from cmdet.config import EMBEDDINGS_DIR, INTERIM_DIR, cohort_config, data_paths, encoder_config
+from phantom.config import EMBEDDINGS_DIR, INTERIM_DIR, cohort_config, data_paths, encoder_config
 
 app = typer.Typer(add_completion=False, help=__doc__)
 cohort_app = typer.Typer(help="Build and split the study cohort.")
@@ -47,8 +47,8 @@ def cohort_build(
     out_dir: Path = typer.Option(INTERIM_DIR, help="Where cohort.parquet lands."),
 ) -> None:
     """Assemble the cohort and report the M2 GO/NO-GO numbers."""
-    from cmdet.cohort.build import build_cohort, save_cohort
-    from cmdet.cohort.labels import label_summary
+    from phantom.cohort.build import build_cohort, save_cohort
+    from phantom.cohort.labels import label_summary
 
     cohort, attrition = build_cohort(source=source)
     path = save_cohort(cohort, attrition, out_dir)
@@ -82,7 +82,7 @@ def cohort_split(
     cohort_path: Path = typer.Option(INTERIM_DIR / "cohort.parquet"),
 ) -> None:
     """Assign and freeze the patient-level train/val/test split."""
-    from cmdet.cohort.splits import assert_no_patient_overlap, assign_splits, split_summary
+    from phantom.cohort.splits import assert_no_patient_overlap, assign_splits, split_summary
 
     config = cohort_config()["split"]
     cohort = pd.read_parquet(cohort_path)
@@ -110,8 +110,8 @@ def embed_reports_cmd(
     limit: int = typer.Option(0, help="Encode only the first N reports (smoke test)."),
 ) -> None:
     """Embed radiology reports. Defaults to the null encoder."""
-    from cmdet.encoders.base import get_encoder
-    from cmdet.features.text import embed_reports, load_openi_reports, save_embeddings
+    from phantom.encoders.base import get_encoder
+    from phantom.features.text import embed_reports, load_openi_reports, save_embeddings
 
     config = encoder_config()
     key = encoder or config["default_text"]

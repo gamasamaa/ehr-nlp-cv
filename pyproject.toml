@@ -3,7 +3,7 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "clinical-multimodal-deterioration"
+name = "phantom"
 version = "0.1.0"
 description = "Multimodal (structured + radiology report + chest radiograph) prediction of clinical deterioration within 48h of ED-originated hospital admission"
 readme = "README.md"
@@ -37,7 +37,7 @@ dev = [
 ]
 
 [project.scripts]
-cmd = "cmdet.cli:app"
+phantom = "phantom.cli:app"
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -55,4 +55,4 @@ select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.per-file-ignores]
 # Typer's whole API is `typer.Option(...)` in an argument default.
-"src/cmdet/cli.py" = ["B008"]
+"src/phantom/cli.py" = ["B008"]

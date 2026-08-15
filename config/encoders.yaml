@@ -1,6 +1,6 @@
 # Encoder registry — roadmap §6.
 #
-# Every entry satisfies the same `Encoder` protocol (src/cmdet/encoders/base.py),
+# Every entry satisfies the same `Encoder` protocol (src/phantom/encoders/base.py),
 # so switching arms is a config change, never a refactor.
 
 default_text: random_text
@@ -11,17 +11,17 @@ encoders:
   # Under the null hypothesis these add NOTHING over structured features.
   # If an arm using them beats the structured baseline, there is a leak.
   random_text:
-    impl: cmdet.encoders.base:RandomEncoder
+    impl: phantom.encoders.base:RandomEncoder
     dim: 768
     params: { name: random_text, seed: 20260813 }
   random_image:
-    impl: cmdet.encoders.base:RandomEncoder
+    impl: phantom.encoders.base:RandomEncoder
     dim: 768
     params: { name: random_image, seed: 20260814 }
 
   # --- Text (M5) -----------------------------------------------------------
   bio_clinical_bert:
-    impl: cmdet.encoders.clinical_text:ClinicalTextEncoder
+    impl: phantom.encoders.clinical_text:ClinicalTextEncoder
     dim: 768
     params:
       model_id: emilyalsentzer/Bio_ClinicalBERT
@@ -32,7 +32,7 @@ encoders:
   mpnet:
     # "Does clinical-domain pretraining beat a generic sentence encoder?"
     # One extra ablation row for one config block.
-    impl: cmdet.encoders.clinical_text:ClinicalTextEncoder
+    impl: phantom.encoders.clinical_text:ClinicalTextEncoder
     dim: 768
     params:
       model_id: sentence-transformers/all-mpnet-base-v2
@@ -43,14 +43,14 @@ encoders:
 
   # --- Vision (M5) ---------------------------------------------------------
   rad_dino:
-    impl: cmdet.encoders.raddino:RadDinoEncoder
+    impl: phantom.encoders.raddino:RadDinoEncoder
     dim: 768
     params:
       model_id: microsoft/rad-dino
       pooling: cls   # see roadmap §6: CLS pooling discards small-lesion signal
       batch_size: 16
   torchxrayvision:
-    impl: cmdet.encoders.raddino:TorchXRayVisionEncoder
+    impl: phantom.encoders.raddino:TorchXRayVisionEncoder
     dim: 1024
     params:
       weights: densenet121-res224-all

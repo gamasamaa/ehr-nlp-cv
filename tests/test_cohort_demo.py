@@ -15,9 +15,9 @@ from __future__ import annotations
 import pandas as pd
 import pytest
 
-from cmdet.cohort.build import build_cohort
-from cmdet.cohort.labels import label_summary
-from cmdet.config import cohort_config, data_paths
+from phantom.cohort.build import build_cohort
+from phantom.cohort.labels import label_summary
+from phantom.config import cohort_config, data_paths
 
 PATHS = data_paths("demo")
 pytestmark = pytest.mark.skipif(

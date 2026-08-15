@@ -10,8 +10,8 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from cmdet.eval.bootstrap import bootstrap_metric, paired_bootstrap
-from cmdet.eval.metrics import calibration_curve, compute_metrics
+from phantom.eval.bootstrap import bootstrap_metric, paired_bootstrap
+from phantom.eval.metrics import calibration_curve, compute_metrics
 
 
 @pytest.fixture

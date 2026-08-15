@@ -6,7 +6,7 @@ import pandas as pd
 import pytest
 from tests.conftest import LANDMARK, hours
 
-from cmdet.features.guards import (
+from phantom.features.guards import (
     LeakageError,
     assert_before_landmark,
     assert_source_allowed,

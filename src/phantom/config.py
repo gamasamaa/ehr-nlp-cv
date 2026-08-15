@@ -14,7 +14,7 @@ from typing import Any
 
 import yaml
 
-# repo root = three levels up from src/cmd/config.py
+# repo root = three levels up from src/phantom/config.py
 REPO_ROOT = Path(__file__).resolve().parents[2]
 CONFIG_DIR = REPO_ROOT / "config"
 DATA_DIR = REPO_ROOT / "data"

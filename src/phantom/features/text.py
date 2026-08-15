@@ -18,8 +18,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from cmdet.config import DataPaths, data_paths
-from cmdet.encoders.base import Encoder
+from phantom.config import DataPaths, data_paths
+from phantom.encoders.base import Encoder
 
 REPORT_COLUMNS = ["report_id", "text", "image_paths"]
 

@@ -30,7 +30,7 @@ The demo subject_ids were deliberately chosen to overlap with MIMIC-CXR, so coho
 **Define an `Encoder` protocol before writing any encoder.**
 
 ```python
-# src/cmd/encoders/base.py
+# src/phantom/encoders/base.py
 from typing import Protocol
 import numpy as np
 
@@ -56,7 +56,7 @@ Ship `RandomEncoder` first. Everything else is downstream.
 ## 2. Repo scaffold
 
 ```
-clinical-multimodal-deterioration/
+phantom/
 ├── README.md                  # the hiring artifact — write it early, keep it current
 ├── pyproject.toml
 ├── config/
@@ -66,7 +66,7 @@ clinical-multimodal-deterioration/
 │   ├── raw/                   # mimic-iv-demo/, mimic-iv-ed-demo/, openi/
 │   ├── interim/               # cohort.parquet, features.parquet
 │   └── embeddings/            # {encoder_name}_{split}.npy + index parquet
-├── src/cmd/
+├── src/phantom/
 │   ├── cohort/
 │   │   ├── build.py           # admissions -> cohort rows
 │   │   └── labels.py          # outcome derivation, isolated and testable
@@ -82,7 +82,7 @@ clinical-multimodal-deterioration/
 │   ├── eval/
 │   │   ├── metrics.py         # AUROC, AUPRC, Brier, calibration
 │   │   └── bootstrap.py       # paired bootstrap for arm comparison
-│   └── cli.py                 # `cmd cohort build`, `cmd embed`, `cmd eval`
+│   └── cli.py                 # `phantom cohort build`, `phantom embed`, `phantom eval`
 ├── scripts/
 │   └── extract_embeddings.py  # the HPC-course artifact
 ├── tests/
@@ -143,7 +143,7 @@ Start CITI human-subjects training and the PhysioNet application. An MD clears e
 
 ### M1 — Repo + protocol + random encoder *(one weekend)*
 Scaffold above. `Encoder` protocol. `RandomEncoder`. CI running `pytest` on synthetic fixtures. README stub stating the research question in one sentence.
-**Done when:** `pytest` is green and `cmd --help` prints.
+**Done when:** `pytest` is green and `phantom --help` prints.
 
 ### M2 — Cohort code on demo data, and the count 🔴 **GO / NO-GO**
 Implement `cohort/build.py` and `cohort/labels.py` against the MIMIC-IV + MIMIC-IV-ED demos. Unit-test label derivation against hand-constructed edge cases (death before ICU transfer; ICU transfer at exactly 48h; discharge at 40h).
@@ -275,8 +275,8 @@ In order. None of it requires credentialing.
 1. `git init`, scaffold from §2, `pyproject.toml` with pandas / pyarrow / lightgbm / scikit-learn / torch / transformers.
 2. Download MIMIC-IV Demo v2.2 and MIMIC-IV-ED Demo v2.2 into `data/raw/`.
 3. `config/cohort.yaml` — paste §3 into it. Commit. This is the scope contract made executable.
-4. `src/cmd/encoders/base.py` — the `Encoder` protocol and `RandomEncoder`.
-5. `src/cmd/cohort/labels.py` + `tests/test_labels.py` — outcome derivation and its edge cases, tested against hand-built fixtures. Start with labels rather than cohort assembly: it's the smallest piece with the highest bug density, and getting it right early prevents silently re-running everything later.
+4. `src/phantom/encoders/base.py` — the `Encoder` protocol and `RandomEncoder`.
+5. `src/phantom/cohort/labels.py` + `tests/test_labels.py` — outcome derivation and its edge cases, tested against hand-built fixtures. Start with labels rather than cohort assembly: it's the smallest piece with the highest bug density, and getting it right early prevents silently re-running everything later.
 6. File the PhysioNet application.
 
 Then M2, and the count decides the rest.

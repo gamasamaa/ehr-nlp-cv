@@ -19,7 +19,7 @@ from typing import Any, Protocol, runtime_checkable
 
 import numpy as np
 
-from cmdet.config import encoder_config
+from phantom.config import encoder_config
 
 
 @runtime_checkable

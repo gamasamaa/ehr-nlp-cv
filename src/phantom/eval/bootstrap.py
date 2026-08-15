@@ -16,7 +16,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from cmdet.eval.metrics import compute_metrics
+from phantom.eval.metrics import compute_metrics
 
 #: Fraction of replicates that must contain both classes for an interval to be
 #: quotable. Not 0.5: with a single positive in the test set, ~63% of ordinary

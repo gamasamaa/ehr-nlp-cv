@@ -22,10 +22,10 @@ from pathlib import Path
 
 import pandas as pd
 
-from cmdet.cohort.labels import derive_labels
-from cmdet.config import DataPaths, cohort_config, data_paths
-from cmdet.features.guards import clip_to_window
-from cmdet.io import read_table
+from phantom.cohort.labels import derive_labels
+from phantom.config import DataPaths, cohort_config, data_paths
+from phantom.features.guards import clip_to_window
+from phantom.io import read_table
 
 
 @dataclass

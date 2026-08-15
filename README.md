@@ -1,4 +1,4 @@
-# Clinical Multimodal Deterioration
+# Phantom
 
 **Does a chest radiograph add anything to a radiology report and structured
 data, when predicting whether a patient admitted through the ED will
@@ -24,7 +24,7 @@ table and nothing else._
 
 ## Why the design looks like this
 
-**The `Encoder` protocol comes before any encoder.** `src/cmdet/encoders/base.py`
+**The `Encoder` protocol comes before any encoder.** `src/phantom/encoders/base.py`
 defines what an encoder *is*, and `RandomEncoder` — content-hash-seeded noise —
 is the first implementation. The entire pipeline is therefore buildable and
 testable before a real model or credentialed data exists.
@@ -41,7 +41,7 @@ explaining why, and must happen before any model result is seen. Cohort churn
 after seeing results is how these projects stop being defensible.
 
 **The M2 GO/NO-GO rule was written down before any model was fit** — see
-`decision_rule()` in `src/cmdet/cohort/labels.py`, and its boundary tests.
+`decision_rule()` in `src/phantom/cohort/labels.py`, and its boundary tests.
 
 ---
 
@@ -100,13 +100,13 @@ downstream learns which it is reading.
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
-pytest                                  # 88 tests, no data required
+pytest                                  # 90 tests, no data required
 
-cmd check data                          # is everything where config says?
-cmd cohort build --source demo          # cohort + attrition + M2 counts
-cmd cohort split                        # frozen patient-level 60/20/20
-cmd check leakage                       # assert no post-landmark events
-cmd embed reports --encoder random_text # null-encoder embeddings
+phantom check data                          # is everything where config says?
+phantom cohort build --source demo          # cohort + attrition + M2 counts
+phantom cohort split                        # frozen patient-level 60/20/20
+phantom check leakage                       # assert no post-landmark events
+phantom embed reports --encoder random_text # null-encoder embeddings
 ```
 
 The heavy deep-learning stack is a separate extra and is not needed until M5:
@@ -135,7 +135,7 @@ show. The GO/NO-GO decision is made once, on the full data.
 ## Leakage
 
 Every one of these produces a beautiful AUROC that means nothing. They are
-enforced in `src/cmdet/features/guards.py`, which fails loudly rather than
+enforced in `src/phantom/features/guards.py`, which fails loudly rather than
 filtering silently.
 
 | Trap | Why it leaks | Handling |
@@ -171,21 +171,22 @@ Decided before results exist, so it cannot be chosen to flatter them.
 
 ```
 config/          cohort.yaml (the frozen contract), encoders.yaml (the registry)
-src/cmdet/
+src/phantom/
   cohort/        build.py, labels.py, splits.py
   features/      guards.py (leakage), text.py, structured.py, image.py
   encoders/      base.py (protocol + RandomEncoder), raddino.py, clinical_text.py
   eval/          metrics.py, bootstrap.py
-  cli.py         `cmd cohort build`, `cmd embed`, `cmd check`
+  cli.py         `phantom cohort build`, `phantom embed`, `phantom check`
 tests/           label edge cases, encoder contract, leakage guards, bootstrap
 notebooks/       exploration only — nothing important lives here
 ```
 
 Notebooks call into `src/`, never the reverse.
 
-> **On the package name:** the roadmap specifies `src/cmd/`, but `cmd` is a
-> Python standard-library module and shadows any package of that name on
-> import. The package is `cmdet`; the CLI command is still `cmd`.
+> **On the name:** a *phantom* is a calibration object imaged to test whether a
+> scanner sees what you think it sees. That is the project — testing whether the
+> image carries signal the report does not already contain. `RandomEncoder` is
+> the phantom in the literal sense too.
 
 ---
 
